@@ -90,19 +90,18 @@ function renderTerms(){
       </div>
       <button class="term-flip" type="button" aria-expanded="${termState.flipped}">
         <span class="term-face front">
-          <small>この用語を説明できる？</small>
+          <small>重要用語</small>
           <strong>${termEsc(active.term)}</strong>
-          <em>クリックして説明例を見る</em>
+          <em>この言葉の意味を説明してから、カードを開いて確認</em>
         </span>
         <span class="term-face back">
-          <small>説明例</small>
-          <strong>${termEsc(active.term)}</strong>
-          <b>${termEsc(active.cue)}</b>
-          <p>${termEsc(active.meaning)}</p>
-          <i>${termEsc(active.trap)}</i>
+          <span class="term-answer-title"><small>重要用語</small><strong>${termEsc(active.term)}</strong></span>
+          <span class="term-answer-block cue"><small>覚え方・関連付け</small><b>${termEsc(active.cue)}</b></span>
+          <span class="term-answer-block meaning"><small>意味・定義</small><p>${termEsc(active.meaning)}</p></span>
+          <span class="term-answer-block trap"><small>間違えやすいポイント</small><i>${termEsc(active.trap)}</i></span>
         </span>
       </button>
-      <div class="term-tags">${active.tags.map(tag=>`<span>${termEsc(tag)}</span>`).join("")}</div>
+      <div class="term-tags"><b>関連キーワード</b>${active.tags.map(tag=>`<span>${termEsc(tag)}</span>`).join("")}</div>
       <div class="term-grade">
         <button type="button" data-term-status="known">説明できた</button>
         <button type="button" data-term-status="shaky">少し不安</button>

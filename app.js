@@ -63,6 +63,20 @@ const SPECS={
 60:["copyright","保護される","ソースプログラム","保護されない","アイデア・通信規約・アルゴリズム","表現と発想を区別"]
 };
 
+const MEMORY_LINES=[
+"中身f・桁ずらしe・ものさしr","2σなら外は約5%","経験で近道、最適保証なし","符号が変わる半分を残す","データ＋次の住所",
+"バブルは隣と交換","サーバでJava、返すのはHTML","認証は誰、認可は何をしてよい","スルーは主記憶まで通り抜ける","データ結合が最弱で理想",
+"密結合はメモリ共有","要求から返答までが応答時間","マイクロは中核だけ小さく","部品→連携→全体→業務","OSSは無料よりライセンス",
+"二つの安定状態で1ビット","形状→光と質感→2D画像","キーは識別、シノニムは別名","商品情報を商品表へ分離","SQLはFROMから中間表",
+"GROUP後は行でなく組を数える","取得→処理→解放、他方は待つ","画素×bit、最後に÷8","無線は衝突を検出せず回避","IPは届け先、TCPは確実、UDPは軽い",
+"SDNは頭脳と転送を分離","偽住所をDNSキャッシュへ","本文は共通鍵、鍵は公開鍵","秘密で署名、公開で検証","回避・低減・移転・保有",
+"WAFはHTTPの門番","避ける設計と耐える設計","証明書付きメール保護","白ひし形は集約、黒は一心同体","依頼を受けてメソッド実行",
+"入口で要求を振り分ける","状態と矢印を網羅","インフラをコードで再現","価値順、責任者はPO","KPIは目標への途中メーター",
+"承認済み物差しがベースライン","最長経路が納期を決める","品質を数字で約束","ρが1に近いほど待つ","直列は掛算、並列は全滅を引く",
+"合法だけでなく公正・透明","発明特許・考案実用・形意匠・印商標","入口から出口まで環境を見る","PESTは外の四風","軸→位置→距離",
+"BPRは抜本、ERPは統合","優良企業ほど既存顧客に縛られる","光の往復時間で距離","検索・予約・決済を一つに","作る・絞る・消す・監査",
+"職能は専門、事業部は製品、マトリックスは二軸","固定費÷限界利益率","Aは少数・高金額","交点の右側が利益","守るのは表現、守らないのは発想"
+];
 const node=(text,cls="")=>`<span class="pv-node ${cls}">${esc(text)}</span>`;
 const arrow=(label="")=>`<i class="pv-arrow">${label?`<small>${esc(label)}</small>`:""}</i>`;
 const chain=(items)=>`<div class="pv-chain">${items.map((x,i)=>`${i?arrow():""}${node(x,i===items.length-1?"accent":"")}`).join("")}</div>`;
@@ -82,16 +96,20 @@ function renderSpec(q){
  if(t==="abc")return `<div class="pv-abc"><span class="a">${esc(s[1])}</span><span class="b">${esc(s[2])}</span><span class="c">${esc(s[3])}</span><b>${esc(s[4])}</b><p>${esc(s[5])}</p></div>`;
  if(t==="security"||t==="waf"||t==="signature"||t==="mail"||t==="copyright"||t==="reliability")return `<div class="pv-compare"><section><b>${esc(s[1])}</b><span>${esc(s[2])}</span></section><i>⇄</i><section class="accent"><b>${esc(s[3])}</b><span>${esc(s[4])}</span></section><p>${esc(s[5])}</p></div>`;
  if(t==="interval")return `<div class="pv-interval"><div><b>${esc(s[1])}</b><i></i><b>${esc(s[3])}</b><i class="active"></i><b>${esc(s[4])}</b><i class="active"></i><b>${esc(s[2])}</b></div><p>${esc(s[5])}</p></div>`;
+ if(["web","architecture","kernel","sdn","loadbalance","mail"].includes(t)){const v=s.slice(1,-1).flat().filter(x=>typeof x==="string");return `<div class="pv-hub"><strong>${esc(v.shift())}</strong><div>${v.map((x,i)=>`<span class="${i===v.length-1?"accent":""}">${esc(x)}</span>`).join("")}</div><p>${esc(s[s.length-1])}</p></div>`}
+ if(["locks","state","iac","backlog","kpi","baseline","bpr","disruption","lidar","maas"].includes(t)){const v=s.slice(1,-1).flat().filter(x=>typeof x==="string");return `<div class="pv-ribbon">${v.map((x,i)=>`<section><i>${i+1}</i><b>${esc(x)}</b></section>`).join("")}<p>${esc(s[s.length-1])}</p></div>`}
  const values=s.slice(1,-1).flat().filter(x=>typeof x==="string");
  return `<div class="pv-topic pv-${esc(t)}">${chain(values)}<p>${esc(s[s.length-1])}</p></div>`;
 }
 
 function detailedFrame(q){
  const terms=(q.diagram||[]).slice(0,4);
+ const memory=MEMORY_LINES[q.n-1]||q.title;
  return `<div class="v-detail">
    <div class="v-detail-main">${renderSpec(q)}</div>
    <aside class="v-detail-side">
     <div class="v-detail-title"><span>この問の図</span><strong>${esc(q.title)}</strong></div>
+    <div class="memory-card"><small>一言暗記</small><strong>${esc(memory)}</strong><p>図を隠して、この一文から内容を再現できれば定着です。</p></div>
     <ol>${q.reasoning.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
     <div class="v-detail-cue"><b>図の読み方</b><p>${esc(q.caption)}</p></div>
     <div class="v-detail-trap"><b>注意点</b><p>${esc(q.trap)}</p></div>
