@@ -103,7 +103,15 @@ function renderSpec(q){
 }
 
 function detailedFrame(q){
- const terms=(q.diagram||[]).slice(0,4);
+ const chipKey=value=>String(value??"").normalize("NFKC").trim().toLowerCase();
+ const titleKey=chipKey(q.title);
+ const seen=new Set();
+ const terms=(q.diagram||[]).filter(value=>{
+   const key=chipKey(value);
+   if(!key||key===titleKey||/^正答\s*[アイウエ]$/.test(String(value).trim())||seen.has(key))return false;
+   seen.add(key);
+   return true;
+ }).slice(0,3);
  const memory=MEMORY_LINES[q.n-1]||q.title;
  return `<div class="v-detail">
    <div class="v-detail-main">${renderSpec(q)}</div>
@@ -113,7 +121,7 @@ function detailedFrame(q){
     <ol>${q.reasoning.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
     <div class="v-detail-cue"><b>図の読み方</b><p>${esc(q.caption)}</p></div>
     <div class="v-detail-trap"><b>注意点</b><p>${esc(q.trap)}</p></div>
-    <div class="v-detail-chips">${terms.map(x=>`<i>${esc(x)}</i>`).join("")}</div>
+    ${terms.length?`<div class="v-detail-chips"><b>関連語</b>${terms.map(x=>`<i>${esc(x)}</i>`).join("")}</div>`:""}
    </aside>
   </div>`;
 }
